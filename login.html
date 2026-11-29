@@ -68,13 +68,14 @@
                         </h2>
 
                         <p class="text-muted">
-                            Login to your ShopEase account
+                            Sign in to keep your checkout details handy.
                         </p>
 
                     </div>
 
 
-                    <form>
+                    <div id="auth-message" class="alert d-none" role="alert" aria-live="polite"></div>
+                    <form id="login-form">
 
                         <div class="mb-3">
 
@@ -85,6 +86,8 @@
                             <input
                                 type="email"
                                 class="form-control form-control-lg"
+                                id="email"
+                                name="email"
                                 placeholder="Enter your email"
                                 required>
 
@@ -100,6 +103,8 @@
                             <input
                                 type="password"
                                 class="form-control form-control-lg"
+                                id="password"
+                                name="password"
                                 placeholder="Enter your password"
                                 required>
 
@@ -171,6 +176,40 @@
     2026 ShopEase. All Rights Reserved.
 
 </footer>
+
+<script>
+    const API_URL = 'http://127.0.0.1:3000/api';
+    const form = document.getElementById('login-form');
+    const message = document.getElementById('auth-message');
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        button.textContent = 'Signing in…';
+        message.className = 'alert d-none';
+        try {
+            const response = await fetch(`${API_URL}/auth/login`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: form.email.value, password: form.password.value }),
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(Array.isArray(result.error?.message) ? result.error.message.join(', ') : result.error?.message || 'Could not sign in');
+            localStorage.setItem('shopeaseAccessToken', result.data.accessToken);
+            localStorage.setItem('shopeaseUser', JSON.stringify(result.data.user));
+            message.className = 'alert alert-success';
+            message.textContent = 'Signed in successfully. Taking you to the store…';
+            window.location.href = 'index.html';
+        } catch (error) {
+            message.className = 'alert alert-danger';
+            message.textContent = error instanceof TypeError ? 'Cannot reach the ShopEase API. Start it with “npm run start:dev” and try again.' : error.message;
+        } finally {
+            button.disabled = false;
+            button.textContent = 'Login';
+        }
+    });
+</script>
+
+<script src="js/storefront.js"></script>
 
 </body>
 </html>

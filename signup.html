@@ -70,13 +70,14 @@
                         </h2>
 
                         <p class="text-muted">
-                            Join ShopEase today
+                            Create an account for quicker checkout next time.
                         </p>
 
                     </div>
 
 
-                    <form>
+                    <div id="auth-message" class="alert d-none" role="alert" aria-live="polite"></div>
+                    <form id="signup-form">
 
                         <div class="row">
 
@@ -89,6 +90,7 @@
                                 <input
                                     type="text"
                                     class="form-control form-control-lg"
+                                    name="firstName"
                                     placeholder="First name"
                                     required>
 
@@ -104,6 +106,7 @@
                                 <input
                                     type="text"
                                     class="form-control form-control-lg"
+                                    name="lastName"
                                     placeholder="Last name"
                                     required>
 
@@ -121,6 +124,7 @@
                             <input
                                 type="email"
                                 class="form-control form-control-lg"
+                                name="email"
                                 placeholder="example@email.com"
                                 required>
 
@@ -136,6 +140,7 @@
                             <input
                                 type="tel"
                                 class="form-control form-control-lg"
+                                name="phone"
                                 placeholder="+92 300 1234567">
 
                         </div>
@@ -150,6 +155,8 @@
                             <input
                                 type="password"
                                 class="form-control form-control-lg"
+                                name="password"
+                                minlength="8"
                                 placeholder="Create a password"
                                 required>
 
@@ -165,6 +172,8 @@
                             <input
                                 type="password"
                                 class="form-control form-control-lg"
+                                name="confirmPassword"
+                                minlength="8"
                                 placeholder="Confirm your password"
                                 required>
 
@@ -235,6 +244,46 @@
 
 </footer>
 
+<script>
+    const API_URL = 'http://127.0.0.1:3000/api';
+    const form = document.getElementById('signup-form');
+    const message = document.getElementById('auth-message');
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const values = Object.fromEntries(new FormData(form).entries());
+        if (values.password !== values.confirmPassword) {
+            message.className = 'alert alert-danger';
+            message.textContent = 'The passwords do not match.';
+            return;
+        }
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        button.textContent = 'Creating account…';
+        message.className = 'alert d-none';
+        try {
+            const { confirmPassword, ...account } = values;
+            const response = await fetch(`${API_URL}/auth/register`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(account),
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(Array.isArray(result.error?.message) ? result.error.message.join(', ') : result.error?.message || 'Could not create account');
+            localStorage.setItem('shopeaseAccessToken', result.data.accessToken);
+            localStorage.setItem('shopeaseUser', JSON.stringify(result.data.user));
+            message.className = 'alert alert-success';
+            message.textContent = 'Account created. Taking you to the store…';
+            window.location.href = 'index.html';
+        } catch (error) {
+            message.className = 'alert alert-danger';
+            message.textContent = error instanceof TypeError ? 'Cannot reach the ShopEase API. Start it with “npm run start:dev” and try again.' : error.message;
+        } finally {
+            button.disabled = false;
+            button.textContent = 'Create Account';
+        }
+    });
+</script>
+
+
+<script src="js/storefront.js"></script>
 
 </body>
 </html>

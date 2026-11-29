@@ -46,6 +46,8 @@
 
         </a>
 
+        <span data-account-menu class="ms-auto"></span>
+
     </div>
 
 </nav>
@@ -66,6 +68,9 @@
             <p class="text-muted">
                 Complete your order by providing your details.
             </p>
+
+            <div data-checkout-account-note class="alert alert-info d-none py-2" role="status"></div>
+            <p class="small text-muted mb-0">Your details are remembered in this browser for a quicker next checkout. You can also check out as a guest.</p>
 
         </div>
 
@@ -88,7 +93,7 @@
                     </h4>
 
 
-                    <form>
+                    <form data-checkout-form>
 
 
                         <div class="row">
@@ -102,6 +107,7 @@
                                 <input
                                     type="text"
                                     class="form-control"
+                                    data-profile-field="firstName"
                                     placeholder="First Name">
 
                             </div>
@@ -116,6 +122,7 @@
                                 <input
                                     type="text"
                                     class="form-control"
+                                    data-profile-field="lastName"
                                     placeholder="Last Name">
 
                             </div>
@@ -132,6 +139,7 @@
                             <input
                                 type="email"
                                 class="form-control"
+                                data-profile-field="email"
                                 placeholder="example@email.com">
 
                         </div>
@@ -146,6 +154,7 @@
                             <input
                                 type="tel"
                                 class="form-control"
+                                data-profile-field="phone"
                                 placeholder="+92 300 1234567">
 
                         </div>
@@ -160,6 +169,7 @@
                             <input
                                 type="text"
                                 class="form-control"
+                                data-profile-field="address"
                                 placeholder="Street address">
 
                         </div>
@@ -176,6 +186,7 @@
                                 <input
                                     type="text"
                                     class="form-control"
+                                    data-profile-field="city"
                                     placeholder="City">
 
                             </div>
@@ -190,6 +201,7 @@
                                 <input
                                     type="text"
                                     class="form-control"
+                                    data-profile-field="postalCode"
                                     placeholder="Postal Code">
 
                             </div>
@@ -470,6 +482,8 @@
 
 </footer>
 
+
+<script src="js/storefront.js"></script>
 
 </body>
 </html>
