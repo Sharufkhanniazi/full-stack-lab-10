@@ -11,6 +11,19 @@ npm install
 npm run start:dev
 ```
 
+## Start PostgreSQL with Docker
+
+Copy `.env.example` to `.env`, choose a local `POSTGRES_PASSWORD`, and set the same password in `DATABASE_URL`. Then start PostgreSQL and the API:
+
+```sh
+docker compose up -d db
+npm run start:dev
+```
+
+The API reads `.env` and connects using `DATABASE_URL`. On startup it creates the `users` table if it does not exist. Signup stores users in PostgreSQL; login reads them from PostgreSQL. Passwords are stored as salted scrypt hashes. Accounts persist in the `postgres_data` Docker volume across container restarts.
+
+The database is available to tools on your computer at `localhost:${POSTGRES_PORT:-5432}`. Sessions and orders still live in API memory, and products are sample data. To stop PostgreSQL while keeping its data, run `docker compose stop db`. To remove the container and its stored data, run `docker compose down -v`.
+
 The API listens on `http://localhost:3000` and uses the `/api` prefix. Set `PORT` to change the port. `STORE_ORIGIN` can be a comma-separated list of allowed storefront origins; when omitted, CORS is open for local development.
 
 ## Request pipeline

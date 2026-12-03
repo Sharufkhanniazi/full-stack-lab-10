@@ -9,6 +9,7 @@ import { OrdersController } from './orders/orders.controller';
 import { OrdersService } from './orders/orders.service';
 import { ProductsController } from './products/products.controller';
 import { ProductsService } from './products/products.service';
+import { DatabaseService } from './database/database.service';
 
 @Module({
   controllers: [HealthController, AuthController, ProductsController, OrdersController],
@@ -16,6 +17,7 @@ import { ProductsService } from './products/products.service';
     ProductsService,
     OrdersService,
     AuthService,
+    DatabaseService,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
 })
